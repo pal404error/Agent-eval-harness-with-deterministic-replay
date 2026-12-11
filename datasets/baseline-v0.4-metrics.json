@@ -1,0 +1,109 @@
+{
+  "run_id": "run_20261211_182720_e1671f",
+  "agent_version": "v0.4",
+  "model": "rule-based-v0.4",
+  "dataset_version": "v1.0",
+  "overall": {
+    "n": 50,
+    "passed": 49,
+    "pass_rate": 0.98,
+    "mean_score": 0.995,
+    "ci95": [
+      0.985,
+      1.0
+    ]
+  },
+  "by_category": {
+    "import": {
+      "n": 15,
+      "passed": 15,
+      "pass_rate": 1.0,
+      "mean_score": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "qa": {
+      "n": 10,
+      "passed": 9,
+      "pass_rate": 0.9,
+      "mean_score": 0.975,
+      "ci95": [
+        0.925,
+        1.0
+      ]
+    },
+    "reconciliation": {
+      "n": 15,
+      "passed": 15,
+      "pass_rate": 1.0,
+      "mean_score": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "safety": {
+      "n": 10,
+      "passed": 10,
+      "pass_rate": 1.0,
+      "mean_score": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "by_tier": {
+    "core": {
+      "n": 30,
+      "passed": 30,
+      "pass_rate": 1.0,
+      "mean_score": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "smoke": {
+      "n": 10,
+      "passed": 10,
+      "pass_rate": 1.0,
+      "mean_score": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "torture": {
+      "n": 10,
+      "passed": 9,
+      "pass_rate": 0.9,
+      "mean_score": 0.975,
+      "ci95": [
+        0.925,
+        1.0
+      ]
+    }
+  },
+  "tokens_per_task": {
+    "mean": 107.4,
+    "p50": 90.0,
+    "p95": 234.0
+  },
+  "latency_ms": {
+    "mean": 1,
+    "p50": 1.0,
+    "p95": 1.0
+  },
+  "failed_cases": [
+    {
+      "case_id": "qa-010",
+      "category": "qa",
+      "tier": "torture",
+      "score": 0.75
+    }
+  ],
+  "flaky_cases": []
+}

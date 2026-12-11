@@ -1,0 +1,16 @@
+name: eval
+on: [push, pull_request]
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e .[dev]
+      - run: pytest -q
+      - run: python -m replaybench.cli judge-calibrate
+      - run: python -m replaybench.cli run --tier smoke,core --agent-version v0.3 --out reports/base
+      - run: python -m replaybench.cli run --tier smoke,core --agent-version v0.4 --out reports/candidate
+      - run: python -m replaybench.cli compare --base reports/base/run_* --candidate reports/candidate/run_* --fail-on-regression
+      - run: python -m replaybench.cli gate reports/candidate/run_*

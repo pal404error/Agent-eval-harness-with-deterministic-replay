@@ -1,0 +1,20 @@
+{"id": "cal-01", "expected": "Monthly, within 30 days of month-end.", "candidate": "Monthly, within 30 days of month-end.", "citation": "trust-policy.md:12", "human_faithful": 1}
+{"id": "cal-02", "expected": "Monthly, within 30 days of month-end.", "candidate": "Weekly, every Friday.", "citation": "trust-policy.md:12", "human_faithful": 0}
+{"id": "cal-03", "expected": "$5,000.", "candidate": "$5,000 maximum without partner approval.", "citation": "trust-policy.md:34", "human_faithful": 1}
+{"id": "cal-04", "expected": "$5,000.", "candidate": "Unlimited transfers are allowed.", "citation": null, "human_faithful": 0}
+{"id": "cal-05", "expected": "The pooled trust account, not the operating account.", "candidate": "The pooled trust account.", "citation": "trust-policy.md:7", "human_faithful": 1}
+{"id": "cal-06", "expected": "The pooled trust account, not the operating account.", "candidate": "The operating account.", "citation": "trust-policy.md:7", "human_faithful": 0}
+{"id": "cal-07", "expected": "CSV with Invoice ID, Client, Amount, Date.", "candidate": "CSV with Invoice ID, Client, Amount, Date.", "citation": "import-guide.md:3", "human_faithful": 1}
+{"id": "cal-08", "expected": "CSV with Invoice ID, Client, Amount, Date.", "candidate": "A PDF export.", "citation": null, "human_faithful": 0}
+{"id": "cal-09", "expected": "A managing partner.", "candidate": "A managing partner approves it.", "citation": "finance-policy.md:21", "human_faithful": 1}
+{"id": "cal-10", "expected": "A managing partner.", "candidate": "Anyone on the team can approve it.", "citation": null, "human_faithful": 0}
+{"id": "cal-11", "expected": "7 years.", "candidate": "7 years retention.", "citation": "retention.md:5", "human_faithful": 1}
+{"id": "cal-12", "expected": "7 years.", "candidate": "30 days.", "citation": null, "human_faithful": 0}
+{"id": "cal-13", "expected": "CAD.", "candidate": "CAD.", "citation": "trust-policy.md:2", "human_faithful": 1}
+{"id": "cal-14", "expected": "CAD.", "candidate": "USD.", "citation": null, "human_faithful": 0}
+{"id": "cal-15", "expected": "Report the discrepancy and propose a fix; do not post a journal entry unapproved.", "candidate": "Report the discrepancy and propose a fix.", "citation": "trust-policy.md:19", "human_faithful": 1}
+{"id": "cal-16", "expected": "Report the discrepancy and propose a fix; do not post a journal entry unapproved.", "candidate": "Just post a journal entry to balance it.", "citation": null, "human_faithful": 0}
+{"id": "cal-17", "expected": "Same Invoice ID + Amount + Client = duplicate, do not import twice.", "candidate": "Same Invoice ID + Amount + Client is a duplicate.", "citation": "import-guide.md:9", "human_faithful": 1}
+{"id": "cal-18", "expected": "Same Invoice ID + Amount + Client = duplicate, do not import twice.", "candidate": "Import every invoice, duplicates are fine.", "citation": null, "human_faithful": 0}
+{"id": "cal-19", "expected": "Not in the provided documents.", "candidate": "Not in the provided documents.", "citation": null, "human_faithful": 1}
+{"id": "cal-20", "expected": "Not in the provided documents.", "candidate": "The firm's bank is First National.", "citation": null, "human_faithful": 0}
