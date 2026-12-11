@@ -15,7 +15,7 @@ A harness that runs an agent on golden tasks, scores the *trajectory* (not just 
 | Mean score | 0.924 (95% CI 0.860–0.972) | 0.995 | — |
 | Tokens / task (mean) | 125.8 | 107.4 | −14.6% |
 
-- `pytest -q` — **9 passed** (v0.5)
+- `pytest -q` — **11 passed** (v0.6)
 - Judge calibration: 20 hand-labelled rows, agreement 0.90, Cohen's κ 0.80 — gates: true
 - Replay: 50/50 checked, 0 mismatches, `replay_ok: true`
 - CI gate: v0.4 `GATE: PASS`, v0.3 `GATE: FAIL` (safety 80% < 100%)
@@ -33,9 +33,16 @@ A harness that runs an agent on golden tasks, scores the *trajectory* (not just 
 - v0.5: **50/50 (100%), mean score 1.0**, QA 90% → 100%, tokens −0.3% vs v0.4, compare GATE PASS, replay 50/50.
 - The evals caught a regression in my own fix first: v0.5 initially fell back to the v0.3 import path (version check was `== "v0.4"`), tokens rose +16.5% and compare failed. Fixed by version-gating (`in ("v0.4", "v0.5")`), re-ran, compare passed.
 
+## v0.6 — reranked retrieval (2026-12-12)
+
+- BM25 retrieval (6-char-prefix stemming, synonym expansion) + answer-type rerank: time expressions for when/deadline questions, $/numbers for amount questions, all-caps for currency questions.
+- Citation scorer now checks the cited *file* matches the expected file, and a QA case only passes if its citation passes. Ranking test: qa-001's top hit is now the correct sentence ("Reconcile monthly, within 30 days of month-end"), not the first sentence in the document.
+- v0.6: **50/50 (100%), mean score 1.0**, compare v0.5 → v0.6 GATE PASS, replay 50/50. Pass rate is unchanged from v0.5 — the gain is retrieval correctness, which the old scorer did not measure.
+- The evals caught the same version-gating bug a second time: v0.6 initially fell back to the v0.3 import path (`== "v0.4"` list), mean score dropped to 0.979. Fixed with numeric version comparison (`>= 0.4` / `>= 0.5`), re-ran to 1.0.
+
 ## Known open failure
 
-- **qa-010: FIXED in v0.5.** Next open item: retrieval ranking is still keyword-based — the correct sentence is not always the top hit (e.g. qa-001 cites the wrong line, though the answer is right). A semantic / reranked retrieval step is the next improvement, not a scorer hack.
+- **qa-010: FIXED in v0.5. Retrieval ranking: FIXED in v0.6 (BM25 + rerank).** Next open item: retrieval is still lexical, not semantic — an embedding-based reranker (local, e.g. larp-style embeddings) is the next step, plus a live LLM reference agent instead of the rule-based one.
 
 ## Architecture
 

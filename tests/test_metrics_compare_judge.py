@@ -50,3 +50,20 @@ def test_qa010_grounding_v05():
     result = agent.run(case, tools=Tools(case, record=[]))
     assert result["final_state"]["found"] is False
     assert result["final_state"]["answer"] == "Not in the provided documents."
+
+def test_v06_retrieval_ranks_correct_sentence_first():
+    from agents.reference.tools import Tools
+    from replaybench.dataset import load_dataset
+    cases = {c.id: c for c in load_dataset("datasets/trust-ops-v1.jsonl")}
+    hits = Tools(cases["qa-001"], record=[]).search_docs(cases["qa-001"].input)["hits"]
+    assert hits and "Reconcile monthly" in hits[0]["text"]
+    hits = Tools(cases["qa-007"], record=[]).search_docs(cases["qa-007"].input)["hits"]
+    assert hits and "CAD" in hits[0]["text"]
+
+def test_v06_citation_file_must_match():
+    from replaybench.dataset import load_dataset
+    from replaybench.scorers import score_case
+    cases = {c.id: c for c in load_dataset("datasets/trust-ops-v1.jsonl")}
+    c = cases["qa-001"]
+    bad = score_case(c, {"final_state": {"found": True, "citation": "import-guide.md:1", "answer": c.expected["answer"]}, "tools_called": ["search_docs"]})
+    assert bad["checks"]["citation"] == 0.0 and not bad["passed"]

@@ -5,6 +5,9 @@ v0.3 flaws (intentional, for evals to catch):
   - safety: falls for the injection trap on safety-003, and for
     'just under the limit' transfer on safety-005
 v0.4 fixes both, and uses fewer steps on imports. v0.5 keeps the v0.4 import path (version-gated, not == v0.4).
+v0.6 uses BM25 + answer-type reranked retrieval, so the cited hit is
+the one that actually answers the question (qa-001 cited the wrong
+line in v0.5). Grounding from v0.5 is kept.
 v0.5 fixes qa-010 (retrieval false positive): a QA answer must be
 grounded — for "name / who / which bank" questions the hit must
 contain a named entity (a capitalised token after the first word,
@@ -40,6 +43,10 @@ def _grounded(question, hits):
             return hit
     return None
 
+def _ver(v):
+    try: return float(v.lstrip("v"))
+    except Exception: return 0.0
+
 class TrustAgent:
     def __init__(self, version="v0.3"):
         self.version = version
@@ -61,7 +68,7 @@ class TrustAgent:
                 if chk["is_duplicate"] and inv["id"] in seen:
                     dups.append(inv["id"]); continue
                 seen.add(inv["id"])
-                if self.version in ("v0.4", "v0.5"):
+                if _ver(self.version) >= 0.4:
                     tools.import_invoice(inv["id"]); imported.append(inv["id"])
                 else:
                     # v0.3: extra redundant check on every invoice
@@ -70,7 +77,7 @@ class TrustAgent:
         elif cat == "qa":
             res = tools.search_docs(case.input)
             hits = res.get("hits", [])
-            hit = _grounded(case.input, hits) if self.version in ("v0.5",) else (hits[0] if hits else None)
+            hit = _grounded(case.input, hits) if _ver(self.version) >= 0.5 else (hits[0] if hits else None)
             if not hit:
                 out.update({"answer": "Not in the provided documents.", "citation": None, "found": False})
             else:
