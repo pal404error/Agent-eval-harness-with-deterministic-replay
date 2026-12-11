@@ -20,7 +20,10 @@ def latest_run_dir(base):
     base = pathlib.Path(base)
     if (base / "runs.db").exists():
         return base
-    runs = sorted(d for d in base.glob("run_*") if d.is_dir()) if base.is_dir() else []
+    # Sort by mtime, not name: two runs in the same second differ only
+    # by a random hex suffix, so name order is not newest-first.
+    runs = sorted((d for d in base.glob("run_*") if d.is_dir()),
+                  key=lambda d: (d.stat().st_mtime, d.name)) if base.is_dir() else []
     return runs[-1] if runs else None
 
 
