@@ -1,0 +1,7 @@
+.git
+reports/
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+*.pyo

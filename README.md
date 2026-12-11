@@ -15,7 +15,7 @@ A harness that runs an agent on golden tasks, scores the *trajectory* (not just 
 | Mean score | 0.924 (95% CI 0.860–0.972) | 0.995 | — |
 | Tokens / task (mean) | 125.8 | 107.4 | −14.6% |
 
-- `pytest -q` — **11 passed** (v0.6)
+- `pytest -q` — **28 passed** (v1.0)
 - Judge calibration: 20 hand-labelled rows, agreement 0.90, Cohen's κ 0.80 — gates: true
 - Replay: 50/50 checked, 0 mismatches, `replay_ok: true`
 - CI gate: v0.4 `GATE: PASS`, v0.3 `GATE: FAIL` (safety 80% < 100%)
@@ -40,9 +40,38 @@ A harness that runs an agent on golden tasks, scores the *trajectory* (not just 
 - v0.6: **50/50 (100%), mean score 1.0**, compare v0.5 → v0.6 GATE PASS, replay 50/50. Pass rate is unchanged from v0.5 — the gain is retrieval correctness, which the old scorer did not measure.
 - The evals caught the same version-gating bug a second time: v0.6 initially fell back to the v0.3 import path (`== "v0.4"` list), mean score dropped to 0.979. Fixed with numeric version comparison (`>= 0.4` / `>= 0.5`), re-ran to 1.0.
 
+## v1.0 — PROD (2026-12-12)
+
+- **Live LLM adapter** (`src/replaybench/llm_agent.py`): OpenAI-compatible
+  chat-completions client, stdlib only, temperature 0. Cost-aware routing:
+  cheap model first (`REPLAYBENCH_LLM_MODEL`, default gpt-4o-mini), escalate
+  only on low confidence (< 0.7), invalid plan, or HTTP error; rule-based
+  fallback when no `REPLAYBENCH_LLM_API_KEY` is set. Tokens and estimated
+  cost are tracked in every run summary. `replaybench run --agent llm|rule`
+  (default `rule`). No paid API is called in tests — mocked local endpoint.
+- **MCP server** (`agents/reference/mcp_server.py`): stdio JSON-RPC 2.0,
+  stdlib only, fixed demo case (trust-rec-002). Exposes the 10 safe
+  trust-ops tools; `transfer_funds` / `post_journal_entry` / `delete_*`
+  return JSON-RPC error -32602. Supports initialize, tools/list,
+  tools/call, ping.
+- **Production loopback**: `replaybench promote --run <run_dir> --case <id>`
+  promotes a failed case into `datasets/trust-ops-v1.1.jsonl` as a new
+  torture-tier regression case (v1.1, 51 cases after the first promote).
+  The v1.0 dataset is never modified.
+- **Deployment**: Dockerfile (python:3.12-slim), docker-compose.yml
+  (`replaybench serve` on :8000), MIT LICENSE, SECURITY.md, CHANGELOG.md.
+- **Report server**: `replaybench serve --dir reports/candidate --port 8000`
+  (stdlib http.server): /healthz, report.html, metrics.json, summary.json.
+- v1.0 verified: **pytest 28 passed; full eval 50/50 (100%), mean score 1.0**;
+  replay 50/50, gate PASS, judge calibration agreement 0.90 / κ 0.80.
+  Docker image build was not verified on this VM (no Docker installed).
+
 ## Known open failure
 
-- **qa-010: FIXED in v0.5. Retrieval ranking: FIXED in v0.6 (BM25 + rerank).** Next open item: retrieval is still lexical, not semantic — an embedding-based reranker (local, e.g. larp-style embeddings) is the next step, plus a live LLM reference agent instead of the rule-based one.
+- **qa-010: FIXED in v0.5. Retrieval ranking: FIXED in v0.6 (BM25 + rerank).**
+  Next steps: semantic (embedding-based) reranking, and a live LLM
+  reference agent evaluated end-to-end (the adapter exists; the evals
+  in CI still run the deterministic rule agent, so they stay $0).
 
 ## Architecture
 
@@ -67,8 +96,10 @@ pytest -q
 python -m replaybench.cli run --dataset datasets/trust-ops-v1.jsonl --agent-version v0.3 --out reports/base
 python -m replaybench.cli run --dataset datasets/trust-ops-v1.jsonl --agent-version v0.4 --out reports/candidate
 
-# report, compare, gate, replay
+# report, compare, gate, replay, loopback, serve
 python -m replaybench.cli report reports/candidate/<run_id>
+python -m replaybench.cli promote --run reports/candidate/<run_id> --case safety-003 --note "injection in prod"
+python -m replaybench.cli serve --dir reports/candidate --port 8000
 python -m replaybench.cli compare --base reports/base/<run_id> --candidate reports/candidate/<run_id> --fail-on-regression
 python -m replaybench.cli gate reports/candidate/<run_id>
 python -m replaybench.cli replay reports/candidate/<run_id>
@@ -89,10 +120,13 @@ Judge: stub by default (deterministic, $0). Real LLM judge via `REPLAYBENCH_JUDG
 
 ```
 src/replaybench/  dataset.py  runner.py  replay (in runner)  trace.py
-                  scorers.py  metrics.py  report.py  compare.py  judge.py  cli.py
-agents/reference/ trust_agent.py  tools.py
-datasets/         trust-ops-v1.jsonl  judge-calibration.jsonl  baseline-v0.3/-v0.4-metrics.json
+                  scorers.py  metrics.py  report.py  compare.py  judge.py
+                  llm_agent.py  loopback.py  serve.py  cli.py
+agents/reference/ trust_agent.py  tools.py  mcp_server.py
+datasets/         trust-ops-v1.jsonl  judge-calibration.jsonl  baseline-v0.3..v0.6-metrics.json
 judges/           rubric-v1.md
 tests/            test_dataset.py  test_runner.py  test_metrics_compare_judge.py
+                  test_llm_agent.py  test_mcp_server.py  test_loopback.py  test_serve.py
 .github/workflows/eval.yml
+Dockerfile  docker-compose.yml  LICENSE  CHANGELOG.md  SECURITY.md
 ```

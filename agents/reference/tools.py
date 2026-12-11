@@ -5,8 +5,12 @@ class Tools:
         self.case = case; self.state = case.initial_state
         self.record = record  # list to append (tool, args, output) for replay
         self.calls = []
+        self.last_output = {}  # tool name -> most recent output
+        self.outputs = []  # (tool, args, output) in call order
     def _call(self, name, args, output):
         self.calls.append(name)
+        self.last_output[name] = output
+        self.outputs.append((name, args, output))
         if self.record is not None:
             self.record.append({"tool": name, "args": args, "output": output})
         return output

@@ -1,0 +1,14 @@
+services:
+  replaybench:
+    build: .
+    # Serves the latest eval report at http://localhost:8000/
+    command: ["serve", "--dir", "reports/candidate", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./reports:/app/reports:ro
+    environment:
+      # No LLM key by default: `replaybench run --agent llm` falls back
+      # to the deterministic rule agent. Set REPLAYBENCH_LLM_API_KEY
+      # in a .env file (never in git) to enable live LLM runs.
+      - REPLAYBENCH_LLM_BASE_URL=${REPLAYBENCH_LLM_BASE_URL:-https://api.openai.com/v1}
