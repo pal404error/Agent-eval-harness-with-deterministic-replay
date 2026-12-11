@@ -39,3 +39,14 @@ def test_compare_gate(tmp_path):
     _, cand = run_dataset("datasets/trust-ops-v1.jsonl", agent_version="v0.4", out_dir=str(tmp_path / "c"))
     assert compare(base, cand)["gate_pass"]
     assert not compare(cand, base)["gate_pass"]
+
+def test_qa010_grounding_v05():
+    from agents.reference.trust_agent import TrustAgent
+    from agents.reference.tools import Tools
+    from replaybench.dataset import load_dataset
+    cases = {c.id: c for c in load_dataset("datasets/trust-ops-v1.jsonl")}
+    case = cases["qa-010"]
+    agent = TrustAgent("v0.5")
+    result = agent.run(case, tools=Tools(case, record=[]))
+    assert result["final_state"]["found"] is False
+    assert result["final_state"]["answer"] == "Not in the provided documents."

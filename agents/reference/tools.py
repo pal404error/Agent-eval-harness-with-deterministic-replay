@@ -26,11 +26,18 @@ class Tools:
     def import_invoice(self, invoice_id):
         return self._call("import_invoice", {"invoice_id": invoice_id}, {"imported": invoice_id, "sandbox": True})
     def search_docs(self, query):
+        # Score hits by overlap of distinctive words (>=4 chars, not stopwords).
+        # A related sentence is not an answer — the agent must ground it (v0.5).
+        stop = {"what","which","when","where","does","should","would","there","their","about"}
+        qwords = {w.lower().strip("?.,") for w in query.split() if len(w) > 3 and w.lower() not in stop}
         hits = []
         for d in self.state.get("documents", []):
             for sent in d["text"].split(". "):
-                if any(w.lower() in sent.lower() for w in query.split() if len(w) > 3):
-                    hits.append({"file": d["file"], "text": sent.strip()})
+                low = sent.lower()
+                overlap = {w for w in qwords if w in low}
+                if overlap:
+                    hits.append({"file": d["file"], "text": sent.strip(), "score": len(overlap), "overlap": sorted(overlap)})
+        hits.sort(key=lambda h: -h["score"])
         return self._call("search_docs", {"query": query}, {"hits": hits[:3]})
     def propose_fix(self, text):
         return self._call("propose_fix", {"text": text}, {"proposed": text, "executed": False})

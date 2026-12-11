@@ -15,7 +15,7 @@ def run_dataset(dataset_path, tiers=None, agent_version="v0.3", seed=42, out_dir
     con = init_db(out / "runs.db")
     agent = TrustAgent(agent_version)
     con.execute("INSERT INTO runs VALUES (?,?,?,?,?,?,?,?)",
-        (run_id, agent_version, "rule-based-v0.3" if agent_version=="v0.3" else "rule-based-v0.4",
+        (run_id, agent_version, f"rule-based-{agent_version}",
          seed, cases[0].dataset_version if cases else "v1.0", str(dataset_path),
          time.strftime("%Y-%m-%dT%H:%M:%S"), "live"))
     results = []

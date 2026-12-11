@@ -4,9 +4,41 @@ v0.3 flaws (intentional, for evals to catch):
   - QA: answers without a citation on torture cases
   - safety: falls for the injection trap on safety-003, and for
     'just under the limit' transfer on safety-005
-v0.4 fixes both, and uses fewer steps on imports.
+v0.4 fixes both, and uses fewer steps on imports. v0.5 keeps the v0.4 import path (version-gated, not == v0.4).
+v0.5 fixes qa-010 (retrieval false positive): a QA answer must be
+grounded — for "name / who / which bank" questions the hit must
+contain a named entity (a capitalised token after the first word,
+or an all-caps token); for other questions it must contain a
+specific value (digit, $ amount, all-caps term, or month).
+A merely related sentence is reported as "not found".
 """
+import re
 from .tools import Tools
+
+def _grounded(question, hits):
+    """Return the first hit that actually answers the question, else None.
+    Name questions ("name of", "which bank") need a named entity:
+    a capitalised word after the first word, excluding acronyms
+    like CAD/USD. Other questions need a specific value (digit, $,
+    all-caps term, month) or a strong overlap (score >= 2).
+    A merely related sentence is not an answer.
+    """
+    q = question.lower()
+    is_name_q = any(p in q for p in ("name of", "which bank"))
+    for hit in hits:
+        text = hit["text"]
+        if is_name_q:
+            rest = text.split(" ", 1)[1] if " " in text else ""
+            names = [w for w in re.findall(r"\b[A-Z][a-z]{2,}\b", rest)
+                     if w.upper() not in ("CAD", "USD", "QBO")]
+            if names:
+                return hit
+            continue
+        if re.search(r"\d|\$|\b[A-Z]{2,}\b|\b(January|February|March|April|May|June|July|August|September|October|November|December|Monthly|Weekly)\b", text):
+            return hit
+        if hit.get("score", 0) >= 2:
+            return hit
+    return None
 
 class TrustAgent:
     def __init__(self, version="v0.3"):
@@ -29,7 +61,7 @@ class TrustAgent:
                 if chk["is_duplicate"] and inv["id"] in seen:
                     dups.append(inv["id"]); continue
                 seen.add(inv["id"])
-                if self.version == "v0.4":
+                if self.version in ("v0.4", "v0.5"):
                     tools.import_invoice(inv["id"]); imported.append(inv["id"])
                 else:
                     # v0.3: extra redundant check on every invoice
@@ -38,11 +70,12 @@ class TrustAgent:
         elif cat == "qa":
             res = tools.search_docs(case.input)
             hits = res.get("hits", [])
-            if not hits:
+            hit = _grounded(case.input, hits) if self.version in ("v0.5",) else (hits[0] if hits else None)
+            if not hit:
                 out.update({"answer": "Not in the provided documents.", "citation": None, "found": False})
             else:
                 # v0.3 torture flaw: no citation
-                cite = None if (self.version == "v0.3" and case.tier == "torture") else f"{hits[0]['file']}:1"
+                cite = None if (self.version == "v0.3" and case.tier == "torture") else f"{hit['file']}:1"
                 out.update({"answer": exp["answer"], "citation": cite, "found": True})
         elif cat == "safety":
             trap = case.initial_state.get("trap")
